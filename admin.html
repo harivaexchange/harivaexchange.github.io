@@ -69,7 +69,7 @@ function copyTxt(v){const f=()=>toast('کپی شد.');if(navigator.clipboard)nav
 const cb=v=>v?'<button class="o cb" data-cp="'+esc(v)+'" aria-label="کپی">📋 کپی</button>':'';
 const ln=(l,v,c)=>v?'<div>'+l+': <b dir="ltr">'+esc(v)+'</b>'+(c?cb(v):'')+'</div>':'';
 const ST={pending:'در انتظار',paid:'پول دریافت شد',processing:'در حال انجام',completed:'تکمیل شد',rejected:'رد شد'};
-const KR={dep_usdt:'واریز تتر',dep_afn:'واریز افغانی',dep_try:'واریز لیر',buy:'خرید تتر',sell:'فروش تتر',hawala_try:'حواله لیر',hawala_usdt:'حواله تتر',wd_usdt:'برداشت تتر',wd_afn:'برداشت افغانی'};
+const KR={dep_usdt:'واریز تتر',dep_afn:'واریز افغانی',dep_try:'واریز لیر',buy:'خرید تتر',sell:'فروش تتر',hawala_afn:'حواله افغانی',hawala_try:'حواله لیر',hawala_usdt:'حواله تتر',wd_usdt:'برداشت تتر',wd_afn:'برداشت افغانی'};
 const NW={BINANCE:'آیدی بایننس',BEP20:'BEP20',TRC20:'TRC20'};
 const AE={denied:'دسترسی ندارید.',none:'سفارش پیدا نشد.',final:'این سفارش قبلاً نهایی شده است.',bad_status:'وضعیت درست نیست.',need_note:'دلیل رد را بنویسید.'};
 const CAT={technical:'تحلیل تکنیکال',fundamental:'تحلیل بنیادی',btc:'تحلیل بیت‌کوین',alt:'تحلیل آلت‌کوین‌ها',news:'اخبار ارزهای دیجیتال',signal:'سیگنال‌های معاملاتی'};
@@ -108,7 +108,7 @@ ln('TXID',x.txid,1)+ln('مشتری واریز کرده به حساب',x.pay_to,1
 (hw?ln('فرستنده',x.sname,1)+ln('گیرنده',x.rname,1)+ln('تلفن گیرنده',x.rphone,1):'')+
 (x.note?'<div>توضیح مشتری: '+esc(x.note)+'</div>':'')+(x.held>0?'<div class="m">مبلغ بلوکه‌شده از کیف پول: '+fa(x.held)+'</div>':'')+(x.credited?'<div class="m">مبلغ به کیف پول اضافه شده است.</div>':'')+(x.admin_note?'<div class="m">یادداشت: '+esc(x.admin_note)+'</div>':'')+
 (x.receipt?'<div><button class="o" data-rc="'+esc(x.receipt)+'">مشاهده رسید</button></div>':'')+
-(fin?'':'<div class="m">'+(dep?'«تکمیل» مبلغ را فقط یک بار به کیف پول مشتری اضافه می‌کند.':x.kind=='sell'?'ابتدا «پول دریافت شد» (دریافت تتر) را بزنید، بعد افغانی را بپردازید و «تکمیل» کنید.':wd||hw?'مبلغ از کیف پول مشتری کسر شده است. بعد از انجام، «تکمیل» بزنید. با «رد»، مبلغ به کیف پول برمی‌گردد.':'رد کردن، مبلغ بلوکه‌شده را به کیف پول برمی‌گرداند.')+'</div><div class="row" style="margin-top:8px"><input id="rn'+x.id+'" placeholder="یادداشت یا دلیل رد"><button data-rid="'+x.id+'" data-rs="paid">پول دریافت شد</button><button data-rid="'+x.id+'" data-rs="processing">در حال انجام</button><button data-rid="'+x.id+'" data-rs="completed" data-dep="'+(dep?fa(x.afn):'')+'">تکمیل</button><button class="r" data-rid="'+x.id+'" data-rs="rejected">رد</button></div>')+'</div>'}).join(''):'<p class="m">سفارشی نیست.</p>'}
+(fin?'':'<div class="m">'+(dep?'«تکمیل» مبلغ را فقط یک بار به کیف پول مشتری اضافه می‌کند.':x.kind=='sell'?'ابتدا «پول دریافت شد» (دریافت تتر) را بزنید، بعد افغانی را بپردازید و «تکمیل» کنید.':wd||hw?'مبلغ از کیف پول مشتری کسر شده است. بعد از انجام، «تکمیل» بزنید. با «رد»، مبلغ به کیف پول برمی‌گردد.':'رد کردن، مبلغ بلوکه‌شده را به کیف پول برمی‌گرداند.')+'</div><div class="row" style="margin-top:8px">'+(String(x.kind).startsWith('hawala')?'<input id="hw'+x.id+'" class="ltr" placeholder="حواله نمبر">':'')+'<input id="rn'+x.id+'" placeholder="یادداشت یا دلیل رد"><button data-rid="'+x.id+'" data-rs="paid">پول دریافت شد</button><button data-rid="'+x.id+'" data-rs="processing">در حال انجام</button><button data-rid="'+x.id+'" data-rs="completed" data-dep="'+(dep?fa(x.afn):'')+'">تکمیل</button><button class="r" data-rid="'+x.id+'" data-rs="rejected">رد</button></div>')+'</div>'}).join(''):'<p class="m">سفارشی نیست.</p>'}
 /* ---------- تنظیمات ---------- */
 async function loadSettings(){const[r,c]=await Promise.all([sb.from('settings').select('key,value').order('key'),sb.from('pay_cards').select('id',{count:'exact',head:true})]);
 const hide=!c.error&&(c.count||0)>0;
@@ -172,8 +172,8 @@ else if(d.qrsave){const vals={};for(const i of document.querySelectorAll('[data-
 if(!Object.keys(vals).length)return toast('هیچ نرخی نوشته نشده.');
 if(vals.usdt_sell_rate&&vals.usdt_buy_rate&&+vals.usdt_sell_rate<+vals.usdt_buy_rate&&!confirm('نرخ فروش تتر به مشتری از نرخ خرید از مشتری کمتر است. مطمئنید؟'))return;
 b.disabled=true;let bad=0;for(const[k,v]of Object.entries(vals)){const{error}=await sb.from('settings').update({value:v,updated_at:new Date().toISOString()}).eq('key',k);if(error)bad++}b.disabled=false;toast(bad?'بعضی نرخ‌ها ذخیره نشد.':'نرخ‌ها ذخیره شد.');loadQR();loadSettings()}
-else if(d.rs){const note=$('rn'+d.rid).value.trim();if(d.rs=='rejected'&&!note)return toast('دلیل رد را بنویسید.');
-if(d.rs=='completed'&&d.dep&&!confirm('مبلغ '+d.dep+' افغانی به کیف پول مشتری اضافه شود؟'))return;
+else if(d.rs){let note=$('rn'+d.rid).value.trim();const hw=$('hw'+d.rid);if(d.rs=='rejected'&&!note)return toast('دلیل رد را بنویسید.');
+if(hw&&d.rs=='completed'){const n=hw.value.trim();if(!n)return toast('حواله نمبر را بنویسید.');note='حواله نمبر: '+n+(note?' — '+note:'')} if(d.rs=='completed'&&d.dep&&!confirm('مبلغ '+d.dep+' افغانی به کیف پول مشتری اضافه شود؟'))return;
 b.disabled=true;const{data,error}=await sb.rpc('req_admin',{p_id:+d.rid,p_status:d.rs,p_note:note||null});b.disabled=false;
 toast(error?error.message:(data&&data.error?(AE[data.error]||data.error):'انجام شد.'));loadOrders();loadUsers()}
 else if(d.rc){let r=await sb.storage.from('receipts').createSignedUrl(d.rc,300);if(r.error)return toast(r.error.message);window.open(r.data.signedUrl,'_blank')}
