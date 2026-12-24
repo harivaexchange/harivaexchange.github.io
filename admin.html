@@ -73,14 +73,14 @@ const KR={dep_usdt:'واریز تتر',dep_afn:'واریز افغانی',dep_try
 const NW={BINANCE:'آیدی بایننس',BEP20:'BEP20',TRC20:'TRC20'};
 const AE={denied:'دسترسی ندارید.',none:'سفارش پیدا نشد.',final:'این سفارش قبلاً نهایی شده است.',bad_status:'وضعیت درست نیست.',need_note:'دلیل رد را بنویسید.'};
 const CAT={technical:'تحلیل تکنیکال',fundamental:'تحلیل بنیادی',btc:'تحلیل بیت‌کوین',alt:'تحلیل آلت‌کوین‌ها',news:'اخبار ارزهای دیجیتال',signal:'سیگنال‌های معاملاتی'};
-const LB={usdt_buy_rate:'نرخ خرید تتر از مشتری',usdt_sell_rate:'نرخ فروش تتر به مشتری',hawala_rate_per_1000:'نرخ لیر: هر 1000 لیر چند افغانی (حواله و واریز لیر)',usd_afn_rate:'نرخ دالر به افغانی',min_usdt:'حداقل USDT',max_usdt:'حداکثر USDT',min_afn:'حداقل مبلغ افغانی',pay_account_name:'نام صاحب حساب پرداخت (قدیمی)',hesabpay:'شماره حساب پی (قدیمی)',binance_id:'Binance ID (قدیمی)',bep20_address:'آدرس BEP20 (قدیمی)',trc20_address:'آدرس TRC20 (قدیمی)',whatsapp:'شماره واتساپ پشتیبانی (با 93 شروع، بدون +)',support_email:'ایمیل پشتیبانی',banner_seconds:'ثانیه تغییر اسلاید صفحه اصلی',wd_fee_bep20:'کارمزد بایننس برای برداشت BEP20 (به تتر)',wd_fee_trc20:'کارمزد بایننس برای برداشت TRC20 (به تتر)',wd_extra_fee:'کارمزد اضافه هریوا روی برداشت شبکه‌ای (به تتر، مثلاً 0.2)',ref_percent:'درصد سهم دعوت‌کننده از کارمزد (مثلاً 60)',rate_max_hours:'حداکثر عمر نرخ برای ثبت سفارش (ساعت؛ خالی = خاموش)',daily_limit_afn:'سقف روزانه هر کاربر (افغانی؛ خالی = بدون سقف)',google_login:'ورود با گوگل (1 روشن، 0 خاموش)'};
+const LB={usdt_buy_rate:'نرخ خرید تتر از مشتری',usdt_sell_rate:'نرخ فروش تتر به مشتری',hawala_rate_per_1000:'نرخ لیر: هر 1000 لیر چند افغانی (حواله و واریز لیر)',toman_rate_per_million:'نرخ تومان: هر 1,000,000 تومان چند افغانی',usd_afn_rate:'نرخ دالر به افغانی',min_usdt:'حداقل USDT',max_usdt:'حداکثر USDT',min_afn:'حداقل مبلغ افغانی',pay_account_name:'نام صاحب حساب پرداخت (قدیمی)',hesabpay:'شماره حساب پی (قدیمی)',binance_id:'Binance ID (قدیمی)',bep20_address:'آدرس BEP20 (قدیمی)',trc20_address:'آدرس TRC20 (قدیمی)',whatsapp:'شماره واتساپ پشتیبانی (با 93 شروع، بدون +)',support_email:'ایمیل پشتیبانی',banner_seconds:'ثانیه تغییر اسلاید صفحه اصلی',wd_fee_bep20:'کارمزد بایننس برای برداشت BEP20 (به تتر)',wd_fee_trc20:'کارمزد بایننس برای برداشت TRC20 (به تتر)',wd_extra_fee:'کارمزد اضافه هریوا روی برداشت شبکه‌ای (به تتر، مثلاً 0.2)',ref_percent:'درصد سهم دعوت‌کننده از کارمزد (مثلاً 60)',rate_max_hours:'حداکثر عمر نرخ برای ثبت سفارش (ساعت؛ خالی = خاموش)',daily_limit_afn:'سقف روزانه هر کاربر (افغانی؛ خالی = بدون سقف)',google_login:'ورود با گوگل (1 روشن، 0 خاموش)'};
 const LEG=['hesabpay','pay_account_name','binance_id','bep20_address','trc20_address','note_hesabpay','note_binance','note_bep20','note_trc20'];
 const SL=[['logo','لوگو (بالای صفحه)'],['rate_hawala','کارت نرخ: دالر به افغانی'],['rate_buy','کارت نرخ: خرید تتر'],['rate_sell','کارت نرخ: فروش تتر'],['wallet','کیف پول'],['buy','خرید تتر'],['sell','فروش تتر'],['signals','سیگنال و تحلیل'],['exchanges','صرافی‌ها'],['hawala','حواله افغانستان'],['reviews','رضایت مشتریان'],['rates','دعوت و کسب درآمد'],['support','پشتیبانی و راهنمایی'],['nav_home','منوی پایین: خانه'],['nav_tx','منوی پایین: تراکنش‌ها'],['nav_wallet','منوی پایین: کیف پول'],['nav_me','منوی پایین: حساب من'],['coin_BTC','آیکون ارز: BTC'],['coin_ETH','آیکون ارز: ETH'],['coin_USDT','آیکون ارز: USDT'],['coin_SOL','آیکون ارز: SOL'],['coin_PAXG','آیکون ارز: PAXG']];
 const authErr=e=>/confirm/i.test(e.message)?'ایمیل تأیید نشده است.':/invalid login/i.test(e.message)?'ایمیل یا رمز درست نیست.':'ورود ناموفق: '+e.message;
 async function login(){const e=$('em').value.trim();if(!e)return toast('ایمیل را بنویسید.');const{error}=await sb.auth.signInWithPassword({email:e,password:$('pw').value});if(error)toast(authErr(error))}
 async function logout(){await sb.auth.signOut()}
 /* ---------- تغییر سریع نرخ ---------- */
-const QK=[['usdt_buy_rate','خرید تتر از مشتری'],['usdt_sell_rate','فروش تتر به مشتری'],['usd_afn_rate','دالر به افغانی'],['hawala_rate_per_1000','هر 1000 لیر چند افغانی']];
+const QK=[['usdt_buy_rate','خرید تتر از مشتری'],['usdt_sell_rate','فروش تتر به مشتری'],['usd_afn_rate','دالر به افغانی'],['hawala_rate_per_1000','هر 1000 لیر چند افغانی'],['toman_rate_per_million','هر 1,000,000 تومان چند افغانی']];
 async function loadQR(){const{data}=await sb.from('settings').select('key,value,updated_at').in('key',QK.map(x=>x[0]));const M={};(data||[]).forEach(x=>M[x.key]=x);
 $('qrg').innerHTML=QK.map(([k,n])=>'<div><label>'+n+'</label><input class="ltr" inputmode="decimal" data-qk="'+k+'" value="'+esc(M[k]?M[k].value:'')+'"></div>').join('');
 const ts=(data||[]).map(x=>x.updated_at).filter(Boolean).sort();$('qru').textContent=ts.length?'قدیمی‌ترین نرخ: '+ago(ts[0]):''}
@@ -94,16 +94,16 @@ const q=toEn($('osq').value).trim().toLowerCase(),tc={};
 OR.forEach(x=>{const t=String(x.txid||'').trim().toLowerCase();if(t&&x.status!='rejected')tc[t]=(tc[t]||0)+1});
 const o=q?OR.filter(x=>[x.code,x.txid,x.addr,x.sname,x.rname,x.rphone,x.note,x.profiles&&x.profiles.email].join(' ').toLowerCase().includes(q)):OR;
 $('ol').innerHTML=o.length?o.map(x=>{const fin=x.status=='completed'||x.status=='rejected',dep=x.kind=='dep_usdt'||x.kind=='dep_afn'||x.kind=='dep_try',wd=x.kind=='wd_usdt'||x.kind=='wd_afn',hw=x.kind.startsWith('hawala'),t=String(x.txid||'').trim().toLowerCase(),dup=t&&x.status!='rejected'&&tc[t]>1;
-return '<div class="od"><div><b class="s" dir="ltr">'+esc(x.code)+'</b>'+cb(x.code)+' • '+KR[x.kind]+' • <b>'+ST[x.status]+'</b></div>'+
+return '<div class="od"><div><b class="s" dir="ltr">'+esc(x.code)+'</b>'+cb(x.code)+' • '+(x.kind=='dep_try'&&x.unit=='IRT'?'واریز تومان':KR[x.kind])+' • <b>'+ST[x.status]+'</b></div>'+
 (dup?'<div class="wn">⚠️ این شناسه تراکنش در سفارش دیگری هم ثبت شده است. قبل از تأیید بررسی کنید.</div>':'')+
 '<div class="m">'+dt(x.created_at)+'</div>'+
 '<div>کاربر: <span dir="ltr">'+esc((x.profiles&&x.profiles.email||'').replace('@phone.hariwa-exchange.app',''))+'</span></div>'+
-'<div>مبلغ: <b>'+fa(x.afn)+'</b> افغانی'+(x.usdt?' • '+fa(x.usdt)+' USDT':'')+(x.try_amt?' • '+fa(x.try_amt)+' لیر':'')+(x.rate?' • نرخ '+fa(x.rate):'')+' • '+(x.mode=='wallet'?'از کیف پول':'مستقیم')+'</div>'+
+'<div>مبلغ: <b>'+fa(x.afn)+'</b> افغانی'+(x.usdt?' • '+fa(x.usdt)+' USDT':'')+(x.try_amt?' • '+fa(x.try_amt)+' لیر':'')+(x.toman_amt?' • '+fa(x.toman_amt)+' تومان':'')+(x.rate?' • نرخ '+fa(x.rate):'')+' • '+(x.mode=='wallet'?'از کیف پول':'مستقیم')+'</div>'+
 (x.fee>0?'<div>کارمزد شبکه: <b>'+fa(x.fee)+'</b> USDT (مجموع ارسال از بایننس: '+fa(Number(x.usdt)+Number(x.fee))+')</div>':'')+
 (x.network?'<div>شبکه: '+esc(NW[x.network]||x.network)+'</div>':'')+
 ln(x.kind=='wd_afn'?'حساب پی مشتری':x.kind=='sell'?'حساب دریافت افغانی':'آدرس / آیدی مشتری',x.addr,1)+
 (x.kind=='wd_afn'?ln('نام صاحب حساب',x.rname,1):'')+
-ln('TXID',x.txid,1)+(x.paid_at?'<div>زمان واریز: '+dt(x.paid_at)+'</div>':'')+
+ln('TXID',x.txid,1)+ln('مشتری واریز کرده به حساب',x.pay_to,1)+(x.meta&&x.meta.bname?ln('نام آیدی بایننس مشتری',x.meta.bname,1):'')+(x.meta&&x.meta.rcv_method?'<div>روش دریافت افغانی: <b>'+esc(x.meta.rcv_method)+'</b></div>'+ln('شماره اکانت دریافت',x.meta.rcv_no,1)+ln('نام اکانت دریافت',x.meta.rcv_name,1):'')+(x.paid_at?'<div>زمان واریز: '+dt(x.paid_at)+'</div>':'')+
 (hw&&x.agents?'<div>نمایندگی: <b>'+esc(x.agents.province)+'</b></div>'+ln('مشخصات صراف',x.agents.address,1):'')+
 (hw?ln('فرستنده',x.sname,1)+ln('گیرنده',x.rname,1)+ln('تلفن گیرنده',x.rphone,1):'')+
 (x.note?'<div>توضیح مشتری: '+esc(x.note)+'</div>':'')+(x.held>0?'<div class="m">مبلغ بلوکه‌شده از کیف پول: '+fa(x.held)+'</div>':'')+(x.credited?'<div class="m">مبلغ به کیف پول اضافه شده است.</div>':'')+(x.admin_note?'<div class="m">یادداشت: '+esc(x.admin_note)+'</div>':'')+
@@ -138,7 +138,7 @@ $('sll').innerHTML=(data||[]).map(x=>'<div class="od"><div class="pv wide">'+(x.
 async function loadPC(){const{data,error}=await sb.from('pay_cards').select('*').order('sort').order('id');if(error)return toast('کارت‌ها: '+error.message);
 $('pcl').innerHTML=(data||[]).map(c=>{const cr=c.kind=='crypto';return '<div class="od"><div class="row"><div class="pv">'+(c.image?'<img src="'+esc(c.image)+'">':'عکس')+'</div><b>'+(cr?'کارت آدرس کریپتو':'کارت حساب')+'</b></div>'+
 '<label>عنوان کارت (مثلاً حساب پی هریوا)</label><input data-f="title" value="'+esc(c.title)+'">'+
-(cr?'<label>شبکه</label><select data-f="network">'+['BEP20','TRC20','BINANCE'].map(n=>'<option value="'+n+'"'+(c.network==n?' selected':'')+'>'+(NW[n]||n)+'</option>').join('')+'</select>':'<label>نام دارنده حساب</label><input data-f="holder" value="'+esc(c.holder)+'">')+
+(cr?'<label>شبکه (انتخاب کنید یا نام جدید بنویسید)</label><input data-f="network" class="ltr" list="nwl" value="'+esc(c.network)+'"><datalist id="nwl">'+['BEP20','TRC20','BINANCE','ERC20','SOL','TON'].map(n=>'<option value="'+n+'">').join('')+'</datalist>':'<label>نام دارنده حساب</label><input data-f="holder" value="'+esc(c.holder)+'">')+
 '<label>'+(cr?'آدرس یا آیدی بایننس':'شماره حساب')+'</label><input data-f="value" class="ltr" value="'+esc(c.value)+'">'+
 '<label>یادداشت قرمز (اختیاری)</label><input data-f="note" value="'+esc(c.note)+'">'+
 '<label>عکس کوچک کارت (اختیاری)</label><input type="file" accept="image/png,image/jpeg,image/webp" data-pcimg="'+c.id+'">'+(c.image?'<button class="o" data-pcimgdel="'+c.id+'" style="margin-top:4px">حذف عکس</button>':'')+
@@ -190,7 +190,7 @@ const{error}=await sb.from('slides').update(v).eq('id',+d.slsave);toast(error?er
 else if(d.sldel){if(!confirm('این اسلاید حذف شود؟'))return;const{error}=await sb.from('slides').delete().eq('id',+d.sldel);toast(error?error.message:'حذف شد.');loadSlides()}
 else if(d.slnew){const{error}=await sb.from('slides').insert({image:'',active:false});toast(error?error.message:'اضافه شد؛ عکس را انتخاب و «فعال» را بزنید.');loadSlides()}
 else if(d.pcsave){const v=collect(b.closest('.od'));if(!v.title)return toast('عنوان کارت را بنویسید.');if(v.active&&!v.value)return toast('برای فعال‌کردن، شماره یا آدرس را بنویسید.');
-v.sort=parseInt(toEn(v.sort))||0;v.note=v.note||null;if(d.k2=='crypto'){if(!['BEP20','TRC20','BINANCE'].includes(v.network))return toast('شبکه را انتخاب کنید.')}
+v.sort=parseInt(toEn(v.sort))||0;v.note=v.note||null;if(d.k2=='crypto'){v.network=String(v.network||'').trim().toUpperCase();if(!/^[A-Z0-9]{2,12}$/.test(v.network))return toast('شبکه را انتخاب کنید.')}
 const{error}=await sb.from('pay_cards').update(v).eq('id',+d.pcsave);toast(error?error.message:'ذخیره شد.')}
 else if(d.pcdel){if(!confirm('این کارت حذف شود؟'))return;const{error}=await sb.from('pay_cards').delete().eq('id',+d.pcdel);toast(error?error.message:'حذف شد.');loadPC()}
 else if(d.pcimgdel){const{error}=await sb.from('pay_cards').update({image:null}).eq('id',+d.pcimgdel);toast(error?error.message:'عکس حذف شد.');loadPC()}
