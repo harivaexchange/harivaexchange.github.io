@@ -99,7 +99,7 @@ details{border-top:1px solid var(--bd);padding:8px 0}summary{font-weight:700;cur
 .tp{display:block;width:100%;margin:6px 0;padding:10px 14px}.tp small{display:block;font-weight:500;font-size:11px;opacity:.75;margin-top:2px}
 .usdl{font-size:12px;color:var(--m);direction:ltr;text-align:right;margin-top:-2px}
 .pc{position:relative}.pc[data-cid]{cursor:pointer}.rd{position:absolute;top:14px;left:12px;width:18px;height:18px;border:2px solid var(--bd2);border-radius:50%}
-.pc.sel{border-color:var(--y);box-shadow:0 0 0 1px var(--y)}.pc.sel .rd{border-color:var(--y);background:radial-gradient(var(--y) 42%,transparent 46%)}
+.pc.on{border-color:var(--y);box-shadow:0 0 0 1px var(--y)}.pc.on .rd{border-color:var(--y);background:radial-gradient(var(--y) 42%,transparent 46%)}
 .rcw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 8px}
 .cr label.rcb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:130px;margin:0;border:1px dashed var(--bd2);border-radius:14px;background:var(--c2);color:var(--m);cursor:pointer;font-size:12px}
 .rci{font-size:34px;line-height:1}
@@ -147,7 +147,7 @@ function toast(s){const t=$('t');t.textContent=s;t.classList.add('s');setTimeout
 const KD={dep_usdt:'واریز تتر',dep_afn:'واریز افغانی',dep_try:'واریز لیر',buy:'خرید تتر',sell:'فروش تتر',hawala_try:'حواله لیر',hawala_usdt:'حواله تتر',wd_usdt:'برداشت تتر',wd_afn:'برداشت افغانی'};
 const ST={pending:'در انتظار بررسی',paid:'پول دریافت شد',processing:'در حال انجام',completed:'تکمیل شد',rejected:'رد شد'};
 const NW={BINANCE:'آیدی بایننس',BEP20:'شبکه BEP20',TRC20:'شبکه TRC20'};
-const NL={BEP20:'BEP20',TRC20:'TRC20',BINANCE:'آیدی بایننس'};
+const NL={BEP20:'BEP20',TRC20:'TRC20',BINANCE:'آیدی بایننس'};const NW0={...NW};
 const ER={wrong_pin:'پین کد درست نیست.',locked:'به‌خاطر چند بار اشتباه، ۱۵ دقیقه قفل شد.',no_pin:'ابتدا پین کد بسازید.',bad_pin:'پین کد باید 4 تا 6 رقم باشد.',insufficient:'موجودی کیف پول شما کافی نیست.',bad_amount:'مقدار یا مبلغ درست نیست.',need_receipt:'رسید را آپلود کنید.',bad_receipt:'رسید معتبر نیست.',need_txid:'شناسه تراکنش را بنویسید.',need_addr:'آدرس یا آیدی دریافت را بنویسید.',bad_network:'شبکه درست انتخاب نشده.',need_receiver:'نمایندگی و گیرنده را کامل کنید.',no_rate:'نرخ هنوز ثبت نشده است.',no_fee:'کارمزد این شبکه هنوز ثبت نشده است.',auth:'ابتدا وارد شوید.',dup_txid:'این شناسه تراکنش قبلاً ثبت شده است.',daily_limit:'سقف روزانه حساب شما تکمیل شده است.',rate_stale:'نرخ‌ها در حال به‌روزرسانی است؛ کمی بعد دوباره تلاش کنید.',server:'خطای سرور؛ دوباره تلاش کنید.'};
 const TILES=[['buy','خرید تتر','🟢'],['sell','فروش تتر','🔴'],['signals','سیگنال و تحلیل','📊'],['exchanges','صرافی‌ها','🏛️'],['hawala','حواله افغانستان','🇦🇫'],['reviews','رضایت مشتریان','⭐'],['rates','دعوت و کسب درآمد','🎁'],['support','پشتیبانی و راهنمایی','🎧']];
 const W1=['','یک','دو','سه','چهار','پنج','شش','هفت','هشت','نه','ده','یازده','دوازده','سیزده','چهارده','پانزده','شانزده','هفده','هجده','نوزده'],W2=['','','بیست','سی','چهل','پنجاه','شصت','هفتاد','هشتاد','نود'],W3=['','یکصد','دویست','سیصد','چهارصد','پانصد','ششصد','هفتصد','هشتصد','نهصد'],WB=['','هزار','میلیون','میلیارد'];
@@ -163,7 +163,7 @@ if(u.length>1){const sec=Math.max(2,parseFloat(S.banner_seconds)||4);BT=setInter
 function slideGo(n){const L=[...$('bl').children];if(L.length<2||n===SLI)return;const a=L[SLI],b=L[n];b.classList.remove('out');b.classList.add('on');a.classList.remove('on');a.classList.add('out');SLI=n;[...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i==n));
 setTimeout(()=>{if(a.classList.contains('out')){a.style.transition='none';a.classList.remove('out');void a.offsetWidth;a.style.transition=''}},750)}
 async function loadSlides(){const{data}=await sb.from('slides').select('image,link').eq('active',true).neq('image','').order('sort').order('id');SLD=data||[];banner()}
-async function loadCards(){const{data}=await sb.from('pay_cards').select('*').eq('active',true).order('sort').order('id');CARDS=data||[]}
+async function loadCards(){const{data}=await sb.from('pay_cards').select('*').eq('active',true).order('sort').order('id');CARDS=data||[];CARDS.forEach(c=>{const n=c.kind=='crypto'&&c.network;if(n&&!NL[n]){NL[n]=n;NW[n]='شبکه '+n}})}
 function drawCoins(){const u=parseFloat(S.usd_afn_rate)||0,order=['BTC','ETH','USDT','SOL','PAXG'];
 let L=CP.filter(c=>c.symbol!='USDT'&&c.symbol!='TRX').map(c=>({s:c.symbol,n:c.symbol,v:Number(c.usd)*u,ch:c.change_pct,e:c.symbol=='PAXG'?'🥇':''}));
 L.push({s:'USDT',n:'USDT',v:parseFloat(S.usdt_sell_rate)||0,ch:null});
@@ -258,15 +258,15 @@ const hesabOld=()=>pc('حساب پی هریوا','hesabpay',[['نام صاحب �
 const netOld=n=>n=='BINANCE'?pc('آیدی بایننس هریوا','binance',[['آیدی بایننس',S.binance_id]],S.note_binance):n=='BEP20'?pc('آدرس صرافی هریوا (BEP20)','bep20',[['آدرس',S.bep20_address]],S.note_bep20):pc('آدرس صرافی هریوا (TRC20)','trc20',[['آدرس',S.trc20_address]],S.note_trc20);
 function cardImg(c){return c.image?'<div class="pi"><img src="'+esc(c.image)+'" alt=""></div>':'<div class="pi">'+(c.kind=='crypto'?(c.network=='BEP20'?'🔶':c.network=='TRC20'?'🔺':'🟡'):'💳')+'</div>'}
 function cardHtml(c,pick){const rows=c.kind=='crypto'?[['شبکه',c.network=='BINANCE'?'آیدی بایننس':c.network,1],['آدرس',c.value]]:[['نام دارنده',c.holder],['شماره حساب',c.value]];
-return '<div class="pc'+(pick&&c.id==CSEL?' sel':'')+'"'+(pick?' data-cid="'+c.id+'" onclick="selCard('+c.id+')"':'')+'>'+(pick?'<i class="rd"></i>':'')+'<div class="pt">'+cardImg(c)+'<b>'+esc(c.title)+'</b></div>'+(c.note?'<div class="pn" style="margin:0 0 6px">'+esc(c.note)+'</div>':'')+rows.filter(r=>r[1]).map(r=>r[2]?'<div class="pr"><span>'+r[0]+'</span><b style="direction:rtl;text-align:right">'+esc(r[1])+'</b></div>':cpy(r[0],r[1])).join('')+'</div>'}
+return '<div class="pc'+(pick&&c.id==CSEL?' on':'')+'"'+(pick?' data-cid="'+c.id+'" onclick="selCard('+c.id+')"':'')+'>'+(pick?'<i class="rd"></i>':'')+'<div class="pt">'+cardImg(c)+'<b>'+esc(c.title)+'</b></div>'+(c.note?'<div class="pn" style="margin:0 0 6px">'+esc(c.note)+'</div>':'')+rows.filter(r=>r[1]).map(r=>r[2]?'<div class="pr"><span>'+r[0]+'</span><b style="direction:rtl;text-align:right">'+esc(r[1])+'</b></div>':cpy(r[0],r[1])).join('')+'</div>'}
 let CSEL='';
 function cardsPick(L){if(L.length==1)CSEL=L[0].id;else if(!L.some(c=>c.id==CSEL))CSEL='';return L.map(c=>cardHtml(c,1)).join('')}
-function selCard(id){CSEL=id;document.querySelectorAll('.pc[data-cid]').forEach(e=>e.classList.toggle('sel',e.dataset.cid==id))}
+function selCard(id){CSEL=id;document.querySelectorAll('.pc[data-cid]').forEach(e=>e.classList.toggle('on',e.dataset.cid==id))}
 function payTo(L){const c=L.find(x=>x.id==CSEL);return c?[c.title,c.holder,c.value].filter(Boolean).join(' - '):''}
 const cardsOf=(k,n)=>CARDS.filter(c=>c.kind==k&&(!n||c.network==n));
 const hesabCard=pick=>{const L=cardsOf('account');return L.length?(pick?cardsPick(L):L.map(c=>cardHtml(c)).join('')):hesabOld()};
 const netCard=(n,pick)=>{const L=cardsOf('crypto',n);return L.length?(pick?cardsPick(L):L.map(c=>cardHtml(c)).join('')):netOld(n)};
-const nets=(sel,fn)=>'<div class="tb3">'+['BEP20','TRC20','BINANCE'].map(k=>'<button class="'+(sel==k?'on':'')+'" onclick="'+fn+'(\''+k+'\')">'+NL[k]+'</button>').join('')+'</div>';
+const nets=(sel,fn)=>'<div class="tb3">'+Object.keys(NL).map(k=>'<button class="'+(sel==k?'on':'')+'" onclick="'+fn+'(\''+k+'\')">'+NL[k]+'</button>').join('')+'</div>';
 /* ---------- پین کد و ثبت ---------- */
 let PCB=null;
 async function withPin(fn){PCB=fn;const{data,error}=await sb.rpc('pin_has');if(error)return toast('خطا در ارتباط.');
@@ -323,7 +323,7 @@ if(a<mn)return toast('حداقل مبلغ '+fa(mn,0)+' افغانی است.');if
 F.p={kind:'wd_afn',afn:a,addr:ad,rname:rn,mode:'wallet'};withPin(runReq)}
 function wdFee(n){if(n=='BINANCE')return 0;const v=parseFloat(S[n=='BEP20'?'wd_fee_bep20':'wd_fee_trc20']);if(isNaN(v))return null;const x=parseFloat(S.wd_extra_fee);return v+(isNaN(x)?0.2:x)}
 function wdUsdt(n){F={kind:'wd_usdt',idem:uid(),mode:'wallet',network:n||'BINANCE'};const fe=wdFee(F.network);
-pg('برداشت تتر','<div class="cr"><div class="wr ok">موجودی شما: '+fa(BAL)+' AFN. مبلغ تتر با نرخ فروش هریوا از کیف پول کسر می‌شود.</div><label>روش دریافت</label><select onchange="wdUsdt(this.value)">'+opt(NW,F.network)+'</select><label>'+(F.network=='BINANCE'?'آیدی بایننس شما':'آدرس کیف پول شما ('+F.network+')')+'</label><input id="ad"><label>مقدار تتر که می‌خواهید دریافت کنید</label><input id="am" inputmode="decimal" oninput="calcWd()">'+
+pg('برداشت تتر','<div class="cr"><div class="wr ok">موجودی شما: '+fa(BAL)+' AFN. مبلغ تتر با نرخ فروش هریوا از کیف پول کسر می‌شود.</div><label>روش دریافت</label><select onchange="wdUsdt(this.value)">'+opt(NW0,F.network)+'</select><label>'+(F.network=='BINANCE'?'آیدی بایننس شما':'آدرس کیف پول شما ('+F.network+')')+'</label><input id="ad"><label>مقدار تتر که می‌خواهید دریافت کنید</label><input id="am" inputmode="decimal" oninput="calcWd()">'+
 '<div class="sm"><div><span>کارمزد شبکه</span><b>'+(fe===null?'ثبت نشده':(fe?fa(fe)+' USDT':'بدون کارمزد'))+'</b></div><div><span>مجموع کسر از کیف پول</span><b id="wt">–</b></div></div>'+
 (F.network=='BINANCE'?'<div class="wr in">برداشت با آیدی بایننس بدون کارمزد است.</div>':'')+(fe===null?'<div class="wr">کارمزد این شبکه هنوز توسط مدیریت ثبت نشده است. شبکه دیگری را انتخاب کنید.</div>':'')+warn()+
 '<button class="btn g" style="width:100%" '+(fe===null?'disabled':'')+' onclick="subWdU()">ثبت درخواست برداشت</button></div>','openWd()')}
@@ -348,7 +348,7 @@ function mdSet(v){F.mode=v;W()}
 const S1={h:()=>{const l=lim();return '<h3>'+(F.kind=='buy'?'خرید':'فروش')+' تتر: مقدار</h3><label>مقدار تتر ('+fa(l[0],0)+' تا '+fa(l[1],0)+')</label><input id="am" inputmode="decimal" value="'+(F.usdt||'')+'" oninput="calc()"><div class="sm"><div><span>نرخ هر تتر</span><b>'+(rate(F.kind)?fa(rate(F.kind))+' AFN':'ثبت نشده')+'</b></div><div><span>مبلغ نهایی</span><b id="tot">–</b></div></div>'+nb()},
 a:()=>calc(),
 n:()=>{const v=num($('am').value),l=lim();if(!(rate(F.kind)>0))return toast(ER.no_rate),false;if(v<l[0]||v>l[1])return toast('مقدار باید از '+fa(l[0],0)+' تا '+fa(l[1],0)+' تتر باشد.'),false;F.usdt=v;return true}};
-const B2={h:()=>'<h3>مشخصات دریافت تتر</h3><label>روش دریافت</label><select onchange="nwSet(this.value)">'+opt(NW,F.network)+'</select><label>'+(F.network=='BINANCE'?'آیدی بایننس شما':'آدرس کیف پول شما ('+F.network+')')+'</label><input id="ad" value="'+esc(F.addr||'')+'">'+warn()+'<div class="wr">شبکه BEP20 معمولاً کارمزد کمتری دارد؛ اما مطمئن شوید کیف پول یا صرافی مقصد از آن پشتیبانی می‌کند.</div>'+nb(),
+const B2={h:()=>'<h3>مشخصات دریافت تتر</h3><label>روش دریافت</label><select onchange="nwSet(this.value)">'+opt(NW0,F.network)+'</select><label>'+(F.network=='BINANCE'?'آیدی بایننس شما':'آدرس کیف پول شما ('+F.network+')')+'</label><input id="ad" value="'+esc(F.addr||'')+'">'+warn()+'<div class="wr">شبکه BEP20 معمولاً کارمزد کمتری دارد؛ اما مطمئن شوید کیف پول یا صرافی مقصد از آن پشتیبانی می‌کند.</div>'+nb(),
 n:()=>{const a=$('ad').value.trim();if(a.length<3)return toast(ER.need_addr),false;F.addr=a;return true}};
 function directBox(){return '<div class="wr in">مبلغ را به حساب زیر واریز کنید و بعد اطلاعات واریز و رسید را وارد کنید.</div><label>حساب مقصد را انتخاب کنید</label>'+hesabCard(1)+dtField(F.pd)+'<label>شماره تراکنش</label><input id="tx" value="'+esc(F.txid||'')+'">'+rcField()+'<label>توضیحات (اختیاری)</label><textarea id="nt">'+esc(F.note||'')+'</textarea>'}
 const PAY={h:()=>'<h3>روش پرداخت</h3><label>روش پرداخت</label><select onchange="mdSet(this.value)"><option value="direct"'+(F.mode=='direct'?' selected':'')+'>پرداخت مستقیم از حساب پی</option><option value="wallet"'+(F.mode=='wallet'?' selected':'')+'>پرداخت از کیف پول هریوا</option></select>'+(F.mode=='wallet'?'<div class="wr ok">موجودی شما: '+fa(BAL)+' AFN | مبلغ تقریبی سفارش: '+fa(estAfn())+' AFN</div><label>توضیحات (اختیاری)</label><textarea id="nt">'+esc(F.note||'')+'</textarea>':directBox())+nb(),
