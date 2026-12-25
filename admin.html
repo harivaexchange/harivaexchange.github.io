@@ -221,3 +221,12 @@ if(!me){$('app').classList.add('hide');$('no').classList.add('hide');return}
 const{data:p}=await sb.from('profiles').select('is_admin').eq('id',me.id).single();const ok=!!(p&&p.is_admin);
 $('app').classList.toggle('hide',!ok);$('no').classList.toggle('hide',ok);if(ok){loadQR();loadOrders();loadSettings();loadCoins();loadSlides();loadPC();loadIcons();loadAgents();loadUsers();loadEx();loadPosts();loadRev()}},0)});
 </script></body></html>
+<script>
+const eh=v=>String(v==null?'—':v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+(()=>{const b=document.createElement('button');b.textContent='⚖️ دعواهای P2P';b.style.cssText='position:fixed;left:10px;bottom:10px;z-index:50;padding:10px;border-radius:10px';b.onclick=dsp;document.body.appendChild(b)})();
+let DS=[],DB;
+async function dsp(){const{data,error}=await sb.rpc('p2p_admin');if(error)return alert(error.message);DS=data;if(DB)DB.remove();DB=document.createElement('div');DB.style.cssText='position:fixed;inset:0;z-index:60;overflow:auto;padding:14px;background:#0b0e11;color:#eaecef';
+DB.innerHTML='<button onclick="DB.remove()">بستن</button>'+(DS.length?DS.map(o=>'<hr><h3>سفارش '+o.id+' — '+eh(o.usdt)+' USDT = '+eh(o.afn)+' AFN</h3><p>ثبت‌کننده: '+eh(o.by)+'<br>'+eh(o.note)+'<br>فروشنده: '+eh(o.seller)+' — '+eh(o.swa)+'<br>خریدار: '+eh(o.buyer)+' — '+eh(o.bwa)+'<br>حساب: '+eh(o.acc)+'</p><button onclick="dRc('+o.id+')">دیدن رسید</button> <button onclick="dDo(\'release\','+o.id+')">تتر به خریدار</button> <button onclick="dDo(\'refund\','+o.id+')">برگشت به فروشنده</button>').join(''):'<p>دعوایی نیست.</p>');document.body.appendChild(DB)}
+async function dRc(id){const{data,error}=await sb.storage.from('receipts').createSignedUrl(DS.find(x=>x.id==id).receipt,300);if(error)return alert(error.message);location.href=data.signedUrl}
+async function dDo(a,id){if(!confirm('فیصله برگشت ندارد. مطمئن هستید؟'))return;const pin=a=='release'?prompt('پین کد مدیر'):null;if(a=='release'&&!pin)return;const{data,error}=await sb.rpc('p2p',{a:a,p:{id:id},p_pin:pin});if(error||data.error)return alert(error?error.message:data.error);dsp()}
+</script>
