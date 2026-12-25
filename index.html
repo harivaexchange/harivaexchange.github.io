@@ -456,7 +456,7 @@ settings();loadCoins();loadSlides();loadCards();
 </script><script>
 let PD={ads:[],orders:[]},PT='sell';
 const ph=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const PS={open:'در انتظار پرداخت',paid:'پرداخت شد',done:'تکمیل',cancelled:'لغو شد',disputed:'دعوا'};
+const PS={open:'در انتظار پرداخت',paid:'پرداخت شد',done:'تکمیل',cancelled:'لغو شد',disputed:'در بررسی مدیریت (تتر قفل)'};
 async function pc(a,p,pin){const{data,error}=await sb.rpc('p2p',{a:a,p:p||{},p_pin:pin||null});if(error||data.error){toast(error?error.message:data.error);return null}return data}
 async function p2pOpen(){if(!me)return login();await loadBal();const d=await pc('list');if(!d)return;PD=d;
 const b=(t,f)=>'<button class="btn g" style="width:100%;margin-top:6px" onclick="'+f+'">'+t+'</button>';
@@ -467,22 +467,27 @@ if(o.wa)h+='<a class="btn o" target="_blank" rel="noopener" href="https://wa.me/
 if(o.tg)h+='<a class="btn o" target="_blank" rel="noopener" href="https://t.me/'+ph(String(o.tg).replace('@',''))+'">تلگرام</a>';}
 if(o.receipt)h+=b('دیدن رسید','p2pSee('+o.id+')');
 if(o.buy&&o.status=='open')h+='<p>تا ۳۰ دقیقه پرداخت کنید.</p><input type="file" accept="image/*" id="pf'+o.id+'">'+b('پرداخت کردم','p2pPaid('+o.id+')')+b('لغو','p2pAct(\'cancel\','+o.id+')');
-if(o.status=='paid')h+=b('ثبت دعوا','p2pAct(\'dispute\','+o.id+')');
+if(o.status=='paid')h+=b('ثبت دعوا','p2pDis('+o.id+')');
 if((o.sell&&(o.status=='paid'||o.status=='disputed'))||(d.admin&&o.status=='disputed'))h+=b('آزاد کردن تتر به خریدار','p2pRel('+o.id+')');
 if(d.admin&&o.status=='disputed')h+=b('برگرداندن تتر به فروشنده','p2pAct(\'refund\','+o.id+')');
 return h+'</div>'}).join('')+
-(d.ads.filter(x=>(x.side||'sell')==PT).map(x=>'<div class="cr"><h3>'+ph(x.name)+'</h3><p>قیمت: <b>'+fa(x.price)+' AFN</b><br>موجود: '+fa(x.usdt)+' USDT<br>'+ph(x.method)+'</p>'+(x.mine?b('بستن آگهی','p2pAct(\'close\','+x.id+')'):(PT=='sell'?'<input inputmode="decimal" placeholder="مقدار تتر" id="pq'+x.id+'">'+b('خرید','p2pTake('+x.id+')'):b('فروش به این شخص','p2pSell('+x.id+')')))+'</div>').join('')||'<div class="cr">هنوز آگهی نیست.</div>'))}
+(d.ads.filter(x=>(x.side||'sell')==PT).map(x=>'<div class="cr"><h3>'+ph(x.name)+'</h3><p>قیمت: <b>'+fa(x.price)+' AFN</b><br>موجود: '+fa(x.usdt)+' USDT'+(x.min?'<br>حد: '+fa(x.min)+' تا '+fa(x.max)+' USDT':'')+'<br>'+ph(x.method)+'</p>'+(x.mine?b('بستن آگهی','p2pAct(\'close\','+x.id+')'):(PT=='sell'?'<input inputmode="decimal" placeholder="مقدار تتر" id="pq'+x.id+'">'+b('خرید','p2pTake('+x.id+')'):b('فروش به این شخص','p2pSell('+x.id+')')))+'</div>').join('')||'<div class="cr">هنوز آگهی نیست.</div>'))}
 async function pcb(a,p,pin){const{data,error}=await sb.rpc('p2p_buy',{a:a,p:p,p_pin:pin||null});if(error||data.error){toast(error?error.message:data.error);return}p2pOpen()}
 function p2pCt(){const m=me.user_metadata||{};return '<label>واتساپ</label><input id="nw" value="'+ph(m.whatsapp)+'"><label>تلگرام</label><input id="nt2" value="'+ph(m.telegram)+'">'}
-function p2pBNew(){pg('آگهی خرید','<div class="cr"><label>مقدار تتر</label><input id="nu" inputmode="decimal"><label>قیمت هر تتر (افغانی)</label><input id="np" inputmode="decimal"><label>روش پرداخت</label><select id="nm"><option>حساب‌پی</option><option>لاس‌پی</option><option>آروم‌پی</option><option>اتوما‌پی</option><option>بانک</option></select>'+p2pCt()+'<button class="btn g" style="width:100%" onclick="p2pBPost()">ثبت آگهی</button></div>','p2pOpen()')}
-function p2pBPost(){pcb('post',{usdt:num($('nu').value),price:num($('np').value),method:$('nm').value,wa:$('nw').value,tg:$('nt2').value})}
-function p2pSell(id){const x=PD.ads.find(y=>y.id==id);pg('فروش تتر','<div class="cr"><p>خریدار: '+ph(x.name)+'<br>قیمت: '+fa(x.price)+' AFN<br>حداکثر: '+fa(x.usdt)+' USDT<br>موجودی شما: '+fa(UBAL)+' USDT</p><label>مقدار تتر</label><input id="nu" inputmode="decimal"><p>روش: '+ph(x.method)+'</p>'+p2pAcc(x.method=='بانک')+p2pCt()+'<button class="btn g" style="width:100%" onclick="p2pSGo('+id+')">قفل تتر و فروش</button></div>','p2pOpen()')}
-function p2pSGo(id){const p={id:id,usdt:num($('nu').value),acc:p2pGetAcc(),wa:$('nw').value,tg:$('nt2').value};if(!p.acc)return;withPin(pin=>{closeSh();pcb('take',p,pin)})}
-function p2pAcc(bank){return '<div id="bkw" style="display:'+(bank?'block':'none')+'"><label>نام بانک</label><input id="nbk"></div><label>نام اکانت</label><input id="nan"><label>شماره اکانت</label><input id="na">'}
-function p2pBk(v){$('bkw').style.display=v=='بانک'?'block':'none'}
-function p2pGetAcc(){const k=$('bkw').style.display!='none',bk=$('nbk').value.trim(),n=$('nan').value.trim(),no=$('na').value.trim();if((k&&!bk)||!n||!no){toast('نام اکانت، شماره اکانت'+(k?' و نام بانک':'')+' را بنویسید.');return null}return (k?'بانک: '+bk+' | ':'')+'نام: '+n+' | شماره: '+no}
-function p2pNew(){const m=(me.user_metadata)||{};pg('آگهی فروش','<div class="cr"><p>موجودی: '+fa(UBAL)+' USDT</p><label>مقدار تتر</label><input id="nu" inputmode="decimal"><label>قیمت هر تتر (افغانی)</label><input id="np" inputmode="decimal"><label>روش دریافت</label><select id="nm" onchange="p2pBk(this.value)"><option>حساب‌پی</option><option>لاس‌پی</option><option>آروم‌پی</option><option>اتوما‌پی</option><option>بانک</option></select>'+p2pAcc()+'<label>واتساپ</label><input id="nw" value="'+ph(m.whatsapp)+'"><label>تلگرام</label><input id="nt2" value="'+ph(m.telegram)+'"><button class="btn g" style="width:100%" onclick="p2pPost()">ثبت آگهی</button></div>','p2pOpen()')}
-function p2pPost(){const p={usdt:num($('nu').value),price:num($('np').value),method:$('nm').value,acc:p2pGetAcc(),wa:$('nw').value.trim(),tg:$('nt2').value.trim()};if(!p.acc)return;withPin(async pin=>{closeSh();if(await pc('post',p,pin))p2pOpen()})}
+const PM=['حساب‌پی','لاس‌پی','آروم‌پی','اتوما‌پی','بانک'];
+function p2pMs(list,det){return '<label>روش‌ها (چند انتخاب ممکن است)</label>'+list.map(m=>'<div><label><input type="checkbox" class="pm" value="'+m+'" style="width:auto" onchange="this.parentNode.nextSibling.style.display=this.checked?\'block\':\'none\'"> '+m+'</label><div style="display:none">'+(det?(m=='بانک'?'<input class="pbk" placeholder="نام بانک">':'')+'<input class="pan" placeholder="نام اکانت"><input class="pno" placeholder="شماره اکانت">':'')+'</div></div>').join('')}
+function p2pRead(det){const out={m:[],a:[]};for(const c of document.querySelectorAll('.pm:checked')){const box=c.parentNode.nextSibling,g=k=>{const e=box.querySelector(k);return e?e.value.trim():''};out.m.push(c.value);if(det){if(!g('.pan')||!g('.pno')||(c.value=='بانک'&&!g('.pbk'))){toast('معلومات '+c.value+' کامل نیست.');return null}out.a.push(c.value+(g('.pbk')?' ('+g('.pbk')+')':'')+' — نام: '+g('.pan')+' — شماره: '+g('.pno'))}}if(!out.m.length){toast('یک روش انتخاب کنید.');return null}return out}
+const p2pLim=()=>'<label>حد کم هر معامله (تتر)</label><input id="lo" inputmode="decimal"><label>حد زیاد هر معامله (تتر)</label><input id="hi" inputmode="decimal">';
+function p2pForm(title,body,fn){pg(title,'<div class="cr">'+body+'<button class="btn g" style="width:100%" onclick="'+fn+'">ثبت</button></div>','p2pOpen()')}
+const p2pBase='<label>مقدار تتر</label><input id="nu" inputmode="decimal"><label>قیمت هر تتر (افغانی)</label><input id="np" inputmode="decimal">';
+function p2pNew(){p2pForm('آگهی فروش','<p>موجودی: '+fa(UBAL)+' USDT</p>'+p2pBase+p2pLim()+p2pMs(PM,1)+p2pCt(),'p2pPost(\'sell\')')}
+function p2pBNew(){p2pForm('آگهی خرید',p2pBase+p2pLim()+p2pMs(PM,0)+p2pCt(),'p2pPost(\'buy\')')}
+function p2pSend(a,p){withPin(async pin=>{closeSh();const{data,error}=await sb.rpc('p2p_v3',{a:a,p:p,p_pin:pin});if(error||data.error)return toast(error?error.message:data.error);p2pOpen()})}
+function p2pPost(side){const r=p2pRead(side=='sell');if(!r)return;p2pSend(side,{usdt:num($('nu').value),price:num($('np').value),min:num($('lo').value),max:num($('hi').value),method:r.m.join('، '),acc:r.a.join(' ؛ '),wa:$('nw').value.trim(),tg:$('nt2').value.trim()})}
+function p2pSell(id){const x=PD.ads.find(y=>y.id==id);p2pForm('فروش تتر','<p>خریدار: '+ph(x.name)+'<br>قیمت: '+fa(x.price)+' AFN<br>موجود: '+fa(x.usdt)+' USDT<br>موجودی شما: '+fa(UBAL)+' USDT</p><label>مقدار تتر</label><input id="nu" inputmode="decimal">'+p2pMs(String(x.method).split('، '),1)+p2pCt(),'p2pSGo('+id+')')}
+function p2pSGo(id){const r=p2pRead(1);if(!r)return;p2pSend('take',{id:id,usdt:num($('nu').value),acc:r.a.join(' ؛ '),wa:$('nw').value.trim(),tg:$('nt2').value.trim()})}
+function p2pDis(id){const o=PD.orders.find(x=>x.id==id),other=o.buy?o.sname:o.bname,m=me.user_metadata||{};pg('ثبت دعوا','<div class="cr"><p>این دعوا فقط به مدیریت می‌رود و تتر تا فیصله قفل می‌ماند.</p><label>توضیحات</label><textarea id="dn">طرف مقابل: '+ph(other)+' — واتساپ: '+ph(o.wa||'')+'\n</textarea><label>واتساپ شما</label><input id="dw" value="'+ph(m.whatsapp)+'"><button class="btn g" style="width:100%" onclick="p2pDisGo('+id+')">ارسال به مدیریت</button></div>','p2pOpen()')}
+async function p2pDisGo(id){const{data,error}=await sb.rpc('p2p_dispute',{p_id:id,p_note:$('dn').value,p_wa:$('dw').value});if(error||data.error)return toast(error?error.message:data.error);toast('به مدیریت ارسال شد.');p2pOpen()}
 async function p2pAct(a,id){if(await pc(a,{id:id}))p2pOpen()}
 function p2pTake(id){p2pTk(id,num($('pq'+id).value))}
 async function p2pTk(id,v){if(await pc('take',{id:id,usdt:v}))p2pOpen()}
