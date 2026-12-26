@@ -178,7 +178,14 @@ $('lg').innerHTML=S.icon_logo?'<img src="'+S.icon_logo.replace(/"/g,'')+'" alt="
 function relT(ts){const m=Math.max(0,Math.round((Date.now()-new Date(ts).getTime())/60000));return m<1?'همین الان':m<60?m+' دقیقه پیش':m<1440?Math.floor(m/60)+' ساعت پیش':Math.floor(m/1440)+' روز پیش'}
 function paintRU(){const a=[SU.usdt_buy_rate,SU.usdt_sell_rate].filter(Boolean).map(x=>new Date(x).getTime()),el=$('rtu');if(!a.length){el.textContent='';return}const t=Math.max(...a),mh=parseFloat(S.rate_max_hours)||0,stale=mh>0&&(Date.now()-t)>mh*3600000;el.innerHTML=stale?'<span style="color:var(--r)">نرخ‌ها در حال به‌روزرسانی است؛ خرید، فروش و حواله موقتاً بسته است.</span>':'آخرین به‌روزرسانی نرخ: '+relT(t)}
 async function settings(){const{data}=await sb.from('settings').select('key,value,updated_at');S={};SU={};(data||[]).forEach(x=>{S[x.key]=x.value;SU[x.key]=x.updated_at});paint();paintRU()}
-async function loadCoins(){const{data}=await sb.from('crypto_prices').select('*');CP=data||[];drawCoins()}
+async function loadCoins(){const{data}=await sb.from('crypto_prices').select('*');CP=data||[];drawCoins();autoRates()}
+let FXT=0,FXV=0,FXI=0;
+async function autoRates(){if(!FXI)FXI=setInterval(autoRates,60000);
+try{if(Date.now()-FXT>3600000){const f=await(await fetch('https://open.er-api.com/v6/latest/USD')).json();if(f.rates&&f.rates.AFN>0){FXV=f.rates.AFN;FXT=Date.now()}}}catch(e){}
+if(FXV)S.usd_afn_rate=FXV;
+try{const q=encodeURIComponent(JSON.stringify(['BTCUSDT','ETHUSDT','SOLUSDT','PAXGUSDT','BNBUSDT']));const t=await(await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbols='+q)).json();
+for(const r of t){const c=CP.find(x=>x.symbol+'USDT'==r.symbol);if(c){c.usd=Number(r.lastPrice);c.change_pct=Number(Number(r.priceChangePercent).toFixed(2))}}}catch(e){}
+if($('cl'))drawCoins()}
 let UBAL=0;function balUsd(){$('balu').textContent=me?fa(UBAL)+' USDT':'';return;const r=parseFloat(S.usdt_sell_rate)||0;$('balu').textContent=me&&r>0?'≈ '+fa(BAL/r)+' USDT':''}
 async function loadBal(){if(!me)return;const{data}=await sb.from('profiles').select('*').eq('id',me.id).single();BAL=Number(data&&data.balance_afn)||0;UBAL=Number(data&&data.balance_usdt)||0;$('bal').textContent=fa(BAL)+' AFN';balUsd()}
 function go(k){if(!me)return login();const m={buy:()=>wiz('buy'),sell:()=>wiz('sell'),hawala:openHawala,tx:openTx,wallet:openWallet,topup:openTopup,exchanges:openEx,signals:openSig,reviews:openRev,support:openHelp,rates:openRef};(m[k]||(()=>toast('این بخش به‌زودی اضافه می‌شود.')))()}
