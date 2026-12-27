@@ -462,8 +462,8 @@ settings();loadCoins();loadSlides();loadCards();
 let PD={ads:[],orders:[]},PT='sell',PV='ads',HS='buy';
 const ph=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const PS={open:'در انتظار پرداخت',paid:'پرداخت شد',done:'تکمیل',cancelled:'لغو شد',disputed:'در بررسی مدیریت (تتر قفل)'};
-async function pc(a,p,pin){const{data,error}=await sb.rpc('p2p',{a:a,p:p||{},p_pin:pin||null});if(error||data.error){toast(error?error.message:data.error);return null}return data}
-async function p2pOpen(){if(!me)return login();await loadBal();const d=await pc('list');if(!d)return;PD=d;
+async function p2rpc(a,p,pin){const{data,error}=await sb.rpc('p2p',{a:a,p:p||{},p_pin:pin||null});if(error||data.error){toast(error?error.message:data.error);return null}return data}
+async function p2pOpen(){if(!me)return login();await loadBal();const d=await p2rpc('list');if(!d)return;PD=d;
 const b=(t,f)=>'<button class="btn g" style="width:100%;margin-top:6px" onclick="'+f+'">'+t+'</button>';
 pg('P2P — '+(PT=='sell'?'خرید تتر':'فروش تتر'),'<div class="cr" style="text-align:center;color:var(--y);font-weight:700">اولین بازار معاملاتی همتا به همتا در افغانستان — بدون کارمزد</div><div class="p2tg"><button class="'+(PV=='ads'&&PT=='sell'?'on':'')+'" onclick="PV=\'ads\';PT=\'sell\';p2pOpen()">خرید</button><button class="'+(PV=='ads'&&PT=='buy'?'on':'')+'" onclick="PV=\'ads\';PT=\'buy\';p2pOpen()">فروش</button></div><div class="cr"><div style="display:flex;gap:8px">'+b('+ آگهی خرید','p2pBNew()')+b('+ آگهی فروش','p2pNew()')+'</div>'+b('تازه‌سازی','p2pOpen()')+b('🕘 تراکنش‌ها','PV=\'hist\';p2pOpen()')+'</div>'+(PV=='hist'?'<h3>تراکنش‌های من</h3>'+(d.orders.some(o=>o.buy||o.sell)?'':'<div class="cr">هنوز تراکنشی نیست.</div>'):'')+
 (PV=='hist'?d.orders.filter(o=>o.buy||o.sell):[]).map(o=>{let h='<div class="cr"><h3>'+(o.buy?'خرید':'فروش')+' '+o.id+' — '+PS[o.status]+'</h3><p>'+fa(o.usdt)+' USDT = '+fa(o.afn)+' AFN<br>فروشنده: '+ph(o.sname)+'<br>خریدار: '+ph(o.bname)+'</p>';
@@ -496,11 +496,11 @@ function p2pSell(id){const x=PD.ads.find(y=>y.id==id);p2pForm('فروش تتر',
 function p2pSGo(id){const r=p2pRead(1);if(!r)return;p2pSend('take',{id:id,usdt:num($('p2_nu').value),acc:r.a.join(' ؛ '),wa:$('p2_nw').value.trim(),tg:$('p2_nt2').value.trim()})}
 function p2pDis(id){const o=PD.orders.find(x=>x.id==id),other=o.buy?o.sname:o.bname,m=me.user_metadata||{};pg('ثبت دعوا','<div class="cr"><p>این دعوا فقط به مدیریت می‌رود و تتر تا فیصله قفل می‌ماند.</p><label>توضیحات</label><textarea id="p2_dn">طرف مقابل: '+ph(other)+' — واتساپ: '+ph(o.wa||'')+'\n</textarea><label>واتساپ شما</label><input id="p2_dw" value="'+ph(m.whatsapp)+'"><button class="btn g" style="width:100%" onclick="p2pDisGo('+id+')">ارسال به مدیریت</button></div>','p2pOpen()')}
 async function p2pDisGo(id){const{data,error}=await sb.rpc('p2p_dispute',{p_id:id,p_note:$('p2_dn').value,p_wa:$('p2_dw').value});if(error||data.error)return toast(error?error.message:data.error);toast('به مدیریت ارسال شد.');p2pOpen()}
-async function p2pAct(a,id){if(await pc(a,{id:id}))p2pOpen()}
+async function p2pAct(a,id){if(await p2rpc(a,{id:id}))p2pOpen()}
 function p2pTake(id){p2pTk(id,num($('pq'+id).value))}
-async function p2pTk(id,v){if(await pc('take',{id:id,usdt:v})){PV='hist';HS='buy';p2pOpen()}}
-function p2pRel(id){if(confirm('پول به حساب رسیده است؟ بعد از آزاد کردن برگشت ندارد.'))withPin(async pin=>{closeSh();if(await pc('release',{id:id},pin))p2pOpen()})}
-async function p2pPaid(id){const f=$('pf'+id).files[0];if(!f)return toast('رسید را انتخاب کنید.');const path=me.id+'/p2p-'+id+'-'+Date.now()+'.jpg';const{error}=await sb.storage.from('receipts').upload(path,await shrinkJ(f,1600),{contentType:'image/jpeg'});if(error)return toast('آپلود رسید ناموفق بود.');if(await pc('paid',{id:id,receipt:path}))p2pOpen()}
+async function p2pTk(id,v){if(await p2rpc('take',{id:id,usdt:v})){PV='hist';HS='buy';p2pOpen()}}
+function p2pRel(id){if(confirm('پول به حساب رسیده است؟ بعد از آزاد کردن برگشت ندارد.'))withPin(async pin=>{closeSh();if(await p2rpc('release',{id:id},pin))p2pOpen()})}
+async function p2pPaid(id){const f=$('pf'+id).files[0];if(!f)return toast('رسید را انتخاب کنید.');const path=me.id+'/p2p-'+id+'-'+Date.now()+'.jpg';const{error}=await sb.storage.from('receipts').upload(path,await shrinkJ(f,1600),{contentType:'image/jpeg'});if(error)return toast('آپلود رسید ناموفق بود.');if(await p2rpc('paid',{id:id,receipt:path}))p2pOpen()}
 async function p2pSee(id){const o=PD.orders.find(x=>x.id==id);const{data,error}=await sb.storage.from('receipts').createSignedUrl(o.receipt,300);if(error)return toast(error.message);location.href=data.signedUrl}
 </script>
 <script>
