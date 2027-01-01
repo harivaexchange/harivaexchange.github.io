@@ -103,7 +103,7 @@ return '<div class="od"><div><b class="s" dir="ltr">'+esc(x.code)+'</b>'+cb(x.co
 (x.kind=='wd_btc'?'<div>به مشتری بفرستید: <b dir="ltr">'+fa(x.btc,8)+' BTC</b> • کارمزد: <span dir="ltr">'+fa(x.held_btc-x.btc,8)+' BTC</span></div>':'')+
 (x.network?'<div>شبکه: '+esc(NW[x.network]||x.network)+'</div>':'')+
 ln(x.kind=='wd_afn'?'حساب پی مشتری':x.kind=='sell'?'حساب دریافت افغانی':'آدرس / آیدی مشتری',x.addr,1)+
-(x.kind=='wd_afn'?ln('نام صاحب حساب',x.rname,1):'')+
+(x.kind=='wd_afn'?ln('نام صاحب حساب',x.rname,1):'')+(x.kind=='wd_usdt'&&x.rname?ln('نام آیدی بایننس مشتری',x.rname,1):'')+
 ln('TXID',x.txid,1)+ln('مشتری واریز کرده به حساب',x.pay_to,1)+(x.meta&&x.meta.bname?ln('نام آیدی بایننس مشتری',x.meta.bname,1):'')+(x.meta&&x.meta.rcv_method?'<div>روش دریافت افغانی: <b>'+esc(x.meta.rcv_method)+'</b></div>'+ln('شماره اکانت دریافت',x.meta.rcv_no,1)+ln('نام اکانت دریافت',x.meta.rcv_name,1):'')+(x.paid_at?'<div>زمان واریز: '+dt(x.paid_at)+'</div>':'')+
 (hw&&x.agents?'<div>نمایندگی: <b>'+esc(x.agents.province)+'</b></div>'+ln('مشخصات صراف',x.agents.address,1):'')+
 (hw?ln('فرستنده',x.sname,1)+ln('گیرنده',x.rname,1)+ln('تلفن گیرنده',x.rphone,1):'')+
